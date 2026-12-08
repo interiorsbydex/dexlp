@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${cormorant.variable} ${dmSans.variable} bg-background scroll-smooth`}>
       <head>
-        <Script async src="https://truepulsetracking.com/js/script.js?id=131" strategy="beforeInteractive"></Script>
+        <Script async src="https://truepulsetracking.com/js/script.js?id=141" strategy="beforeInteractive"></Script>
       </head>
       <body className="font-sans antialiased">
         {/* Google Tag Manager */}
