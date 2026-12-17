@@ -4,28 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const COUNTRY_CODES = [
-  { code: "+91", label: "+91  India" },
-  { code: "+1", label: "+1   USA / Canada" },
-  { code: "+44", label: "+44  UK" },
+  { code: "+91", label: "+91 India" },
+  { code: "+1", label: "+1 USA / Canada" },
+  { code: "+44", label: "+44 UK" },
   { code: "+971", label: "+971 UAE" },
-  { code: "+65", label: "+65  Singapore" },
-  { code: "+61", label: "+61  Australia" },
-  { code: "+60", label: "+60  Malaysia" },
-  { code: "+974", label: "+974 Qatar" },
-  { code: "+966", label: "+966 Saudi Arabia" },
-  { code: "+973", label: "+973 Bahrain" },
-  { code: "+968", label: "+968 Oman" },
-  { code: "+49", label: "+49  Germany" },
-  { code: "+33", label: "+33  France" },
-  { code: "+31", label: "+31  Netherlands" },
-  { code: "+41", label: "+41  Switzerland" },
-  { code: "+46", label: "+46  Sweden" },
-  { code: "+7", label: "+7   Russia" },
-  { code: "+86", label: "+86  China" },
-  { code: "+81", label: "+81  Japan" },
-  { code: "+82", label: "+82  South Korea" },
-  { code: "+64", label: "+64  New Zealand" },
-  { code: "+27", label: "+27  South Africa" },
 ];
 
 const BUDGET_OPTIONS = ["Below ₹8 Lacs", "₹8L – ₹12L", "₹12L – ₹25L", "Above ₹25L"];
@@ -113,8 +95,7 @@ export function LeadFormC4() {
   };
 
   const handlePhoneChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const maxLength = isIndianNumber ? 10 : 14;
-    const phone = event.target.value.replace(/\D/g, "").slice(0, maxLength);
+    const phone = event.target.value.replace(/\D/g, "").slice(0, 10);
 
     setForm((current) => ({ ...current, phone }));
     setErrors((current) => ({ ...current, phone: undefined }));
@@ -289,6 +270,7 @@ export function LeadFormC4() {
         <label className={labelBase}>Full Name *</label>
         <input
           type="text"
+          name="Name"
           placeholder="Eg. Rajesh Kumar"
           autoComplete="name"
           value={form.name}
@@ -308,6 +290,7 @@ export function LeadFormC4() {
         <label className={labelBase}>Email Address *</label>
         <input
           type="email"
+          name="Email"
           placeholder="your@email.com"
           autoComplete="email"
           value={form.email}
@@ -327,6 +310,7 @@ export function LeadFormC4() {
         <label className={labelBase}>Phone Number *</label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <select
+            name="CountryCode"
             value={form.countryCode}
             onChange={(event) => handleCountryCodeChange(event.target.value)}
             className="w-full rounded border px-3 py-3 text-sm transition focus:outline-none sm:w-24"
@@ -343,10 +327,11 @@ export function LeadFormC4() {
           <div className="flex min-w-0 flex-1 gap-2">
             <input
               type="tel"
+              name="Phone"
+              autoComplete="tel-national"
               placeholder="98765 43210"
               inputMode="numeric"
-              autoComplete="tel-national"
-              maxLength={isIndianNumber ? 10 : 14}
+              maxLength={10}
               value={form.phone}
               onChange={handlePhoneChange}
               className={`${inputBase} min-w-0 flex-1`}
@@ -430,6 +415,8 @@ export function LeadFormC4() {
       <div>
         <label className={labelBase}>Service Location *</label>
         <select
+          name="City"
+          autoComplete="address-level2"
           value={form.location}
           onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))}
           className={inputBase}

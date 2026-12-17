@@ -20,6 +20,13 @@ type LeadFormProps = {
 
 const RESEND_SECONDS = 30;
 
+const COUNTRY_CODES = [
+  { code: "+91", label: "+91 India" },
+  { code: "+1", label: "+1 USA / Canada" },
+  { code: "+44", label: "+44 UK" },
+  { code: "+971", label: "+971 UAE" },
+];
+
 export function LeadForm({ dark = false, source = "lp1-hero" }: LeadFormProps) {
   const router = useRouter();
   const [form, setForm] = useState<FormData>({
@@ -29,6 +36,8 @@ export function LeadForm({ dark = false, source = "lp1-hero" }: LeadFormProps) {
     budget: "",
     location: "Chennai",
   });
+  const [countryCode, setCountryCode] = useState("+91");
+  const isIndianNumber = countryCode === "+91";
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
@@ -52,7 +61,8 @@ export function LeadForm({ dark = false, source = "lp1-hero" }: LeadFormProps) {
     return () => window.clearInterval(timer);
   }, [resendSeconds]);
 
-  const validatePhone = () => /^\d{10}$/.test(form.phone);
+  // OTP check runs for Indian numbers only; other countries need 7 to 10 digits.
+  const validatePhone = () => (isIndianNumber ? /^\d{10}$/ : /^\d{7,10}$/).test(form.phone);
 
   const validate = (): boolean => {
     const nextErrors: Partial<FormData> = {};
@@ -61,12 +71,23 @@ export function LeadForm({ dark = false, source = "lp1-hero" }: LeadFormProps) {
     if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
       nextErrors.email = "Enter a valid email address.";
     }
-    if (!validatePhone()) nextErrors.phone = "Enter a valid 10-digit number.";
+    if (!validatePhone()) nextErrors.phone = isIndianNumber ? "Enter a valid 10-digit number." : "Enter a valid phone number.";
     if (!form.budget) nextErrors.budget = "Please select an investment range.";
-    if (!otpVerified) setOtpError("Please verify your phone number before submitting.");
+    if (isIndianNumber && !otpVerified) setOtpError("Please verify your phone number before submitting.");
 
     setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0 && otpVerified;
+    return Object.keys(nextErrors).length === 0 && (!isIndianNumber || otpVerified);
+  };
+
+  const handleCountryCodeChange = (code: string) => {
+    setCountryCode(code);
+    setErrors((current) => ({ ...current, phone: undefined }));
+    setOtp("");
+    setOtpSent(false);
+    setOtpVerified(false);
+    setOtpError("");
+    setOtpMessage("");
+    setResendSeconds(0);
   };
 
   const handlePhoneChange = (value: string) => {
@@ -158,7 +179,9 @@ export function LeadForm({ dark = false, source = "lp1-hero" }: LeadFormProps) {
     setSubmitting(true);
 
     try {
-      const result = await submitLead({ ...form, source });
+      // Indian numbers keep the old 10-digit format; others carry their country code.
+      const phone = isIndianNumber ? form.phone : `${countryCode} ${form.phone}`;
+      const result = await submitLead({ ...form, phone, source });
 
       if (!result.success) {
         throw new Error(result.error || "Submission failed. Please try again.");
@@ -242,6 +265,7 @@ export function LeadForm({ dark = false, source = "lp1-hero" }: LeadFormProps) {
           <label className={labelClass}>Full Name *</label>
           <input
             type="text"
+            name="Name"
             placeholder="Eg. Rajesh Kumar"
             autoComplete="name"
             required
@@ -261,6 +285,7 @@ export function LeadForm({ dark = false, source = "lp1-hero" }: LeadFormProps) {
           <label className={labelClass}>Email Address *</label>
           <input
             type="email"
+            name="Email"
             placeholder="your@email.com"
             autoComplete="email"
             required
@@ -279,28 +304,36 @@ export function LeadForm({ dark = false, source = "lp1-hero" }: LeadFormProps) {
         <div className="mb-4">
           <label className={labelClass}>Phone Number *</label>
           <div className="flex gap-2">
+            <select
+              name="CountryCode"
+              value={countryCode}
+              onChange={(event) => handleCountryCodeChange(event.target.value)}
+              className={`${inputClass} w-24 shrink-0 px-2`}
+              style={{ border: `1px solid ${dark ? "#3A3A3A" : "#E8E2DC"}` }}
+            >
+              {COUNTRY_CODES.map((country) => (
+                <option key={country.code} value={country.code}>
+                  {country.label}
+                </option>
+              ))}
+            </select>
             <div className="relative min-w-0 flex-1">
-              <span
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm"
-                style={{ color: dark ? "#9E9E9E" : "#6B6B6B" }}
-              >
-                +91
-              </span>
               <input
                 type="tel"
-                inputMode="numeric"
+                name="Phone"
+                autoComplete="tel-national"
                 placeholder="98765 43210"
-                autoComplete="tel"
+                inputMode="numeric"
                 maxLength={10}
                 required
                 value={form.phone}
                 onChange={(event) => handlePhoneChange(event.target.value)}
-                className={`${inputClass} pl-12`}
+                className={inputClass}
                 style={{ border: `1px solid ${errors.phone ? "#C4622D" : dark ? "#3A3A3A" : "#E8E2DC"}` }}
               />
             </div>
 
-            {!otpVerified && (
+            {isIndianNumber && !otpVerified && (
               <button
                 type="button"
                 onClick={sendOtp}
@@ -318,7 +351,7 @@ export function LeadForm({ dark = false, source = "lp1-hero" }: LeadFormProps) {
               </button>
             )}
 
-            {otpVerified && (
+            {isIndianNumber && otpVerified && (
               <span
                 className="flex shrink-0 items-center px-3 text-[11px] font-medium"
                 style={{ color: "#2E8B57", border: "1px solid #2E8B57" }}
@@ -334,7 +367,7 @@ export function LeadForm({ dark = false, source = "lp1-hero" }: LeadFormProps) {
           )}
         </div>
 
-        {otpSent && !otpVerified && (
+        {isIndianNumber && otpSent && !otpVerified && (
           <div className="mb-4">
             <label className={labelClass}>Enter OTP *</label>
             <div className="flex gap-2">
@@ -379,6 +412,8 @@ export function LeadForm({ dark = false, source = "lp1-hero" }: LeadFormProps) {
         <div className="mb-4">
           <label className={labelClass}>Service Location *</label>
           <select
+            name="City"
+            autoComplete="address-level2"
             required
             value={form.location}
             onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))}
@@ -422,7 +457,7 @@ export function LeadForm({ dark = false, source = "lp1-hero" }: LeadFormProps) {
 
         <button
           type="submit"
-          disabled={submitting || !otpVerified}
+          disabled={submitting || (isIndianNumber && !otpVerified)}
           className="w-full cursor-pointer py-3.5 text-xs font-medium uppercase tracking-widest text-white transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50"
           style={{ background: "#C4622D", letterSpacing: "0.1em" }}
           onMouseEnter={(event) => {

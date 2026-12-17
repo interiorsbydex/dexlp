@@ -4,6 +4,23 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { submitLead } from '@/lib/submit-lead'
 
+const COUNTRY_CODES = [
+  { code: '+91', label: '+91 India' },
+  { code: '+1', label: '+1 USA / Canada' },
+  { code: '+44', label: '+44 UK' },
+  { code: '+971', label: '+971 UAE' },
+]
+
+// The fields' HTML names are fixed for the True Pulse tracker; map them to state keys.
+const FIELD_KEYS: Record<string, 'name' | 'email' | 'countryCode' | 'phone' | 'budget' | 'location'> = {
+  Name: 'name',
+  Email: 'email',
+  CountryCode: 'countryCode',
+  Phone: 'phone',
+  budget: 'budget',
+  City: 'location',
+}
+
 interface LeadFormC2Props {
   dark?: boolean
   source?: string
@@ -13,6 +30,8 @@ export function LeadFormC2({ dark = false, source = 'lp2-hero' }: LeadFormC2Prop
   const router = useRouter()
   const [formData, setFormData] = useState({
     name: '',
+    email: '',
+    countryCode: '+91',
     phone: '',
     budget: '',
     location: 'Chennai',
@@ -20,8 +39,10 @@ export function LeadFormC2({ dark = false, source = 'lp2-hero' }: LeadFormC2Prop
   const [submitting, setSubmitting] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
+    const key = FIELD_KEYS[e.target.name]
+    if (!key) return
+    const value = key === 'phone' ? e.target.value.replace(/\D/g, '').slice(0, 10) : e.target.value
+    setFormData(prev => ({ ...prev, [key]: value }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -30,7 +51,9 @@ export function LeadFormC2({ dark = false, source = 'lp2-hero' }: LeadFormC2Prop
 
     const result = await submitLead({
       name: formData.name,
-      phone: formData.phone,
+      email: formData.email,
+      // Indian numbers keep the old format; others carry their country code.
+      phone: formData.countryCode === '+91' ? formData.phone : `${formData.countryCode} ${formData.phone}`,
       budget: formData.budget,
       location: formData.location,
       source,
@@ -49,8 +72,9 @@ export function LeadFormC2({ dark = false, source = 'lp2-hero' }: LeadFormC2Prop
         {/* Name Field */}
         <input
           type="text"
-          name="name"
-          placeholder="Your name"
+          name="Name"
+          autoComplete="name"
+          placeholder="Eg. Rajesh Kumar"
           value={formData.name}
           onChange={handleChange}
           className="w-full h-11 px-4 text-sm border rounded"
@@ -62,12 +86,13 @@ export function LeadFormC2({ dark = false, source = 'lp2-hero' }: LeadFormC2Prop
           required
         />
 
-        {/* Phone Field */}
+        {/* Email Field */}
         <input
-          type="tel"
-          name="phone"
-          placeholder="+91"
-          value={formData.phone}
+          type="email"
+          name="Email"
+          autoComplete="email"
+          placeholder="your@email.com"
+          value={formData.email}
           onChange={handleChange}
           className="w-full h-11 px-4 text-sm border rounded"
           style={{
@@ -75,8 +100,45 @@ export function LeadFormC2({ dark = false, source = 'lp2-hero' }: LeadFormC2Prop
             backgroundColor: '#FFFFFF',
             color: '#1C1C1C',
           }}
-          required
         />
+
+        {/* Phone Field */}
+        <div className="flex gap-2">
+          <select
+            name="CountryCode"
+            value={formData.countryCode}
+            onChange={handleChange}
+            className="w-28 shrink-0 h-11 px-2 text-sm border rounded"
+            style={{
+              borderColor: '#E2E2E2',
+              backgroundColor: '#FFFFFF',
+              color: '#1C1C1C',
+            }}
+          >
+            {COUNTRY_CODES.map(c => (
+              <option key={c.code} value={c.code}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+          <input
+            type="tel"
+            name="Phone"
+            autoComplete="tel-national"
+            placeholder="98765 43210"
+            inputMode="numeric"
+            maxLength={10}
+            value={formData.phone}
+            onChange={handleChange}
+            className="min-w-0 flex-1 h-11 px-4 text-sm border rounded"
+            style={{
+              borderColor: '#E2E2E2',
+              backgroundColor: '#FFFFFF',
+              color: '#1C1C1C',
+            }}
+            required
+          />
+        </div>
 
         {/* Investment Range */}
         <select
@@ -100,7 +162,8 @@ export function LeadFormC2({ dark = false, source = 'lp2-hero' }: LeadFormC2Prop
         {/* City Field */}
         <div>
           <select
-            name="location"
+            name="City"
+            autoComplete="address-level2"
             value={formData.location}
             onChange={handleChange}
             className="w-full h-11 px-4 text-sm border rounded"
@@ -109,7 +172,6 @@ export function LeadFormC2({ dark = false, source = 'lp2-hero' }: LeadFormC2Prop
               backgroundColor: '#FFFFFF',
               color: '#1C1C1C',
             }}
-            disabled
           >
             <option value="Chennai">Chennai</option>
           </select>
