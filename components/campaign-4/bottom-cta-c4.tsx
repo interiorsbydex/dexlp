@@ -4,28 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 const COUNTRY_CODES = [
-  { code: "+91", label: "+91  India" },
-  { code: "+1", label: "+1   USA / Canada" },
-  { code: "+44", label: "+44  UK" },
+  { code: "+91", label: "+91 India" },
+  { code: "+1", label: "+1 USA / Canada" },
+  { code: "+44", label: "+44 UK" },
   { code: "+971", label: "+971 UAE" },
-  { code: "+65", label: "+65  Singapore" },
-  { code: "+61", label: "+61  Australia" },
-  { code: "+60", label: "+60  Malaysia" },
-  { code: "+974", label: "+974 Qatar" },
-  { code: "+966", label: "+966 Saudi Arabia" },
-  { code: "+973", label: "+973 Bahrain" },
-  { code: "+968", label: "+968 Oman" },
-  { code: "+49", label: "+49  Germany" },
-  { code: "+33", label: "+33  France" },
-  { code: "+31", label: "+31  Netherlands" },
-  { code: "+41", label: "+41  Switzerland" },
-  { code: "+46", label: "+46  Sweden" },
-  { code: "+7", label: "+7   Russia" },
-  { code: "+86", label: "+86  China" },
-  { code: "+81", label: "+81  Japan" },
-  { code: "+82", label: "+82  South Korea" },
-  { code: "+64", label: "+64  New Zealand" },
-  { code: "+27", label: "+27  South Africa" },
 ];
 
 const BUDGET_OPTIONS = ["Below ₹8 Lacs", "₹8L – ₹12L", "₹12L – ₹25L", "Above ₹25L"];
@@ -141,6 +123,7 @@ export function BottomCtaC4() {
             <label className={labelBase}>Full Name *</label>
             <input
               type="text"
+              name="Name"
               placeholder="Eg. Rajesh Kumar"
               autoComplete="name"
               value={form.name}
@@ -161,6 +144,7 @@ export function BottomCtaC4() {
             <label className={labelBase}>Email Address *</label>
             <input
               type="email"
+              name="Email"
               placeholder="your@email.com"
               autoComplete="email"
               value={form.email}
@@ -181,6 +165,7 @@ export function BottomCtaC4() {
             <label className={labelBase}>Phone Number *</label>
             <div className="flex flex-col sm:flex-row gap-2">
               <select
+                name="CountryCode"
                 value={form.countryCode}
                 onChange={(e) => setForm((p) => ({ ...p, countryCode: e.target.value }))}
                 className="w-full sm:w-36 px-2 py-3 border rounded focus:outline-none transition text-sm"
@@ -195,6 +180,8 @@ export function BottomCtaC4() {
               </select>
               <input
                 type="tel"
+                name="Phone"
+                autoComplete="tel-national"
                 placeholder="98765 43210"
                 inputMode="numeric"
                 maxLength={10}
@@ -216,6 +203,8 @@ export function BottomCtaC4() {
           <div>
             <label className={labelBase}>Service Location *</label>
             <select
+              name="City"
+              autoComplete="address-level2"
               value={form.location}
               onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))}
               className={inputBase}
